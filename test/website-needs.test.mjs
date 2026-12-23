@@ -7,11 +7,11 @@ import ts from "typescript";
 import { readFileSync } from "node:fs";
 
 /**
- * Compile website-needs.ts to CJS in-memory for node:test without a TS runner.
+ * Compile a library module to CJS in-memory for node:test without a TS runner.
  */
-function loadWebsiteNeeds() {
+function loadLibrary(file) {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const sourcePath = join(root, "src", "lib", "website-needs.ts");
+  const sourcePath = join(root, "src", "lib", file);
   const source = readFileSync(sourcePath, "utf8");
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: {
@@ -34,7 +34,30 @@ const {
   isContactProjectType,
   resolveProjectTypeFromSearch,
   websiteNeedContactHref,
-} = loadWebsiteNeeds();
+} = loadLibrary("website-needs.ts");
+
+test("each homepage package keeps its matching form choice and attribution", () => {
+  const { PACKAGES } = loadLibrary("offer.ts");
+  const { CONTACT_PROJECT_TYPES } = loadLibrary("website-needs.ts");
+  const { withContactAttribution } = loadLibrary("lead-attribution.ts");
+  assert.equal(PACKAGES.length, 4);
+  for (const pkg of PACKAGES) {
+    const expected = CONTACT_PROJECT_TYPES.find(option => option.label === pkg.name);
+    assert.ok(expected?.value, pkg.name);
+    assert.equal(pkg.projectType, expected.value, pkg.name);
+    const label = `Request estimate — ${pkg.name}`;
+    const url = new URL(withContactAttribution(websiteNeedContactHref(pkg.projectType), {
+      ctaLocation: "packages", ctaLabel: label,
+    }), "https://eurodigital.ca");
+    assert.equal(url.hash, "#contact");
+    assert.deepEqual(url.searchParams.getAll("projectType"), [expected.value]);
+    assert.equal(resolveProjectTypeFromSearch(url.search), expected.value);
+    assert.equal(url.searchParams.get("ed_cta"), label);
+    assert.equal(url.searchParams.get("ed_loc"), "packages");
+  }
+  const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /href=\{websiteNeedContactHref\(pkg\.projectType\)\}/);
+});
 
 test("existing + fixes recommends Small Website Repairs", () => {
   const rec = recommendWebsiteNeed("existing", "fixes");
