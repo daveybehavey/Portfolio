@@ -64,6 +64,7 @@ export const PROJECT_ARCHETYPES = [
 export const PACKAGES = [
   {
     name: "One-Page Launch",
+    projectType: "one-page",
     price: "From $499 CAD",
     badge: "Lean starting point",
     essentialsOnly: true,
@@ -82,6 +83,7 @@ export const PACKAGES = [
   },
   {
     name: "Business Website",
+    projectType: "business-website",
     price: "From $1,250 CAD",
     bestFor:
       "Local service businesses, professionals, and growing brands that need a complete website built to earn trust and inquiries.",
@@ -100,6 +102,7 @@ export const PACKAGES = [
   },
   {
     name: "Online Store",
+    projectType: "online-store",
     price: "From $2,000 CAD",
     bestFor:
       "Small shops ready to sell through a working storefront with products, checkout, payments, and day-to-day handoff.",
@@ -115,6 +118,7 @@ export const PACKAGES = [
   },
   {
     name: "Custom Project",
+    projectType: "custom",
     price: "Quoted per project",
     bestFor:
       "Booking, subscriptions, migrations, multi-location content, integrations, or a mix that does not fit a standard launch.",

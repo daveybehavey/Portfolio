@@ -21,6 +21,7 @@ import { WhyChooseSection } from "@/components/WhyChooseSection";
 import { GEO_FAQS } from "@/lib/geo-faqs";
 import { FULL_LAUNCH_INCLUDES, PACKAGES, PROJECT_ARCHETYPES, SMALL_SITE_REPAIR } from "@/lib/offer";
 import { projects } from "@/lib/projects";
+import { websiteNeedContactHref } from "@/lib/website-needs";
 import {
   CONTACT_EMAIL,
   CONTACT_REPLY_NOTE,
@@ -355,7 +356,7 @@ export default function Home() {
                     </ul>
                     <div className="mt-5 border-t border-slate-100 pt-4">
                       <ButtonLink
-                        href="#contact"
+                        href={websiteNeedContactHref(pkg.projectType)}
                         variant={"highlight" in pkg && pkg.highlight ? "primary" : "secondary"}
                         className="w-full text-sm"
                         magnetic={"highlight" in pkg && !!pkg.highlight}
